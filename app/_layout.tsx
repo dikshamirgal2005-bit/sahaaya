@@ -5,6 +5,7 @@ import '@/constants/i18n';
 import 'react-native-reanimated';
 import { useColorScheme } from 'react-native';
 import { Colors } from '@/constants/theme';
+import { BatteryProvider, useBatteryOptimization } from '@/hooks/BatteryContext';
 
 // Extend React Navigation's default themes with Sahaaya brand colors
 const SahaayaLight = {
@@ -31,9 +32,12 @@ const SahaayaDark = {
   },
 };
 
-export default function RootLayout() {
+function RootLayoutContent() {
   const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { isBatterySaverEnabled } = useBatteryOptimization();
+  
+  // Force dark mode if battery saver is enabled
+  const isDark = isBatterySaverEnabled || colorScheme === 'dark';
 
   return (
     <ThemeProvider value={isDark ? SahaayaDark : SahaayaLight}>
@@ -52,3 +56,12 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
+
+export default function RootLayout() {
+  return (
+    <BatteryProvider>
+      <RootLayoutContent />
+    </BatteryProvider>
+  );
+}
+

@@ -10,7 +10,9 @@ import {
   Platform,
   Alert,
   useWindowDimensions,
+  Switch,
 } from 'react-native';
+import { useBatteryOptimization } from '@/hooks/BatteryContext';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
@@ -57,6 +59,15 @@ export default function ProfileScreen() {
   const { width } = useWindowDimensions();
   const W = Math.min(width, 600);
   const styles = React.useMemo(() => getStyles(W), [W]);
+  
+  const { 
+    isBatterySaverEnabled, 
+    autoActivateEnabled, 
+    batteryLevel, 
+    isCharging, 
+    toggleBatterySaver, 
+    toggleAutoActivate 
+  } = useBatteryOptimization();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -300,6 +311,50 @@ export default function ProfileScreen() {
             </View>
           </TouchableOpacity>
         </Animated.View>
+
+        {/* Battery & Optimization */}
+        <Animated.View entering={FadeInDown.duration(400).delay(235)} style={styles.section}>
+          <Text style={styles.sectionTitle}>{t('profile.batteryOptimization')}</Text>
+          <View style={styles.card}>
+            <View style={[styles.inputGroup, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.langLabel}>{t('profile.batterySaver')}</Text>
+                <Text style={{ fontSize: 12, color: THEME.subtext }}>{t('profile.batterySaverDesc')}</Text>
+              </View>
+              <Switch 
+                value={isBatterySaverEnabled} 
+                onValueChange={toggleBatterySaver}
+                trackColor={{ false: '#767577', true: THEME.accent }}
+                thumbColor={isBatterySaverEnabled ? THEME.white : '#f4f3f4'}
+              />
+            </View>
+            <View style={styles.divider} />
+            <View style={[styles.inputGroup, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.langLabel}>{t('profile.autoActivate')}</Text>
+                <Text style={{ fontSize: 12, color: THEME.subtext }}>{t('profile.autoActivateDesc')}</Text>
+              </View>
+              <Switch 
+                value={autoActivateEnabled} 
+                onValueChange={toggleAutoActivate}
+                trackColor={{ false: '#767577', true: THEME.accent }}
+                thumbColor={autoActivateEnabled ? THEME.white : '#f4f3f4'}
+              />
+            </View>
+            <View style={styles.divider} />
+            <View style={[styles.inputGroup, { flexDirection: 'row', alignItems: 'center' }]}>
+              <Ionicons 
+                name={batteryLevel < 0.2 ? 'battery-dead' : batteryLevel < 0.5 ? 'battery-half' : 'battery-full'} 
+                size={18} 
+                color={batteryLevel < 0.2 ? '#D32F2F' : '#2E7D32'} 
+              />
+              <Text style={{ marginLeft: 8, fontSize: 14, color: THEME.text, fontWeight: '600' }}>
+                {t('profile.currentBattery')}: {Math.round(batteryLevel * 100)}% {isCharging ? '(Charging)' : ''}
+              </Text>
+            </View>
+          </View>
+        </Animated.View>
+
 
         {/* Language Selection */}
         <Animated.View entering={FadeInDown.duration(400).delay(250)} style={styles.section}>

@@ -75,6 +75,18 @@ const STEPS = [
     desc: 'Go to "Contacts" and tap the microphone icon next to any person. Speak your emergency message, and it will be recorded and ready to send as a voice note instantly.',
     color: '#7B1FA2',
   },
+  {
+    icon: 'battery-charging',
+    title: '9. Battery Optimization',
+    desc: 'Enable Battery Saver in your Profile to dim the screen and switch to Dark Mode. This preserves power during emergencies.',
+    color: '#F9A825',
+  },
+  {
+    icon: 'flash',
+    title: '10. Automatic Safety',
+    desc: 'The app automatically follows your phone\'s system battery saver and triggers its own power saving at 20% battery.',
+    color: '#00C853',
+  },
 ];
 
 export default function ResourcesScreen() {
@@ -156,6 +168,41 @@ export default function ResourcesScreen() {
             <View style={styles.stealthStep}>
               <Text style={styles.stealthNum}>5</Text>
               <Text style={styles.stealthText}>{t('resources.stealthStep5')}</Text>
+            </View>
+          </View>
+        </Animated.View>
+
+        {/* ── Battery Optimization Feature Callout ── */}
+        <Animated.View entering={FadeInDown.duration(400).delay(1000)}>
+          <View style={[styles.stealthCard, { backgroundColor: '#F9A825' }]}>
+            <View style={styles.stealthHeader}>
+              <Ionicons name="battery-charging" size={22} color="#fff" />
+              <Text style={styles.stealthTitle}>  {t('resources.batteryCardTitle')}</Text>
+            </View>
+            
+            <View style={styles.stealthStep}>
+              <View style={[styles.stealthNum, { backgroundColor: '#fff' }]}>
+                <Text style={{ color: '#F9A825', fontWeight: '800' }}>1</Text>
+              </View>
+              <Text style={styles.stealthText}>{t('resources.batteryStep1')}</Text>
+            </View>
+            <View style={styles.stealthStep}>
+              <View style={[styles.stealthNum, { backgroundColor: '#fff' }]}>
+                <Text style={{ color: '#F9A825', fontWeight: '800' }}>2</Text>
+              </View>
+              <Text style={styles.stealthText}>{t('resources.batteryStep2')}</Text>
+            </View>
+            <View style={styles.stealthStep}>
+              <View style={[styles.stealthNum, { backgroundColor: '#fff' }]}>
+                <Text style={{ color: '#F9A825', fontWeight: '800' }}>3</Text>
+              </View>
+              <Text style={styles.stealthText}>{t('resources.batteryStep3')}</Text>
+            </View>
+            <View style={styles.stealthStep}>
+              <View style={[styles.stealthNum, { backgroundColor: '#fff' }]}>
+                <Text style={{ color: '#F9A825', fontWeight: '800' }}>4</Text>
+              </View>
+              <Text style={styles.stealthText}>{t('resources.batteryStep4')}</Text>
             </View>
           </View>
         </Animated.View>

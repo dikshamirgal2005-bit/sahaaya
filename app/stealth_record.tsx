@@ -15,6 +15,7 @@ export default function StealthRecordScreen() {
   const [micPermission, requestMicPermission] = useMicrophonePermissions();
   const [mediaPermission, requestMediaPermission] = MediaLibrary.usePermissions();
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [isExiting, setIsExiting] = useState(false);
 
   const cameraRef = useRef<CameraView>(null);
   // Use a ref instead of state to track recording status
@@ -185,11 +186,22 @@ export default function StealthRecordScreen() {
     }
 
     if (cameraRef.current && isRecordingRef.current) {
-      cameraRef.current.stopRecording();
+      try {
+        await cameraRef.current.stopRecording();
+      } catch (err) {
+        console.error('Error stopping camera:', err);
+      }
     }
-    // Navigate away
-    router.replace('/(tabs)/home');
+    
+    // Set exiting state to unmount camera before navigation
+    setIsExiting(true);
+    
+    // Tiny delay to allow unmount to complete
+    setTimeout(() => {
+      router.replace('/(tabs)/home');
+    }, 100);
   };
+
 
   const formatTime = (date: Date) =>
     date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -202,15 +214,17 @@ export default function StealthRecordScreen() {
       <StatusBar style="light" />
 
       {/* Hidden Camera — 1×1 off-screen, invisible to the user */}
-      <View style={styles.cameraContainer}>
-        <CameraView
-          ref={cameraRef}
-          style={styles.camera}
-          mode="video"
-          facing="back"
-          mute={false}
-        />
-      </View>
+      {!isExiting && (
+        <View style={styles.cameraContainer}>
+          <CameraView
+            ref={cameraRef}
+            style={styles.camera}
+            mode="video"
+            facing="back"
+            mute={false}
+          />
+        </View>
+      )}
 
       {/* Fake Lockscreen */}
       <View style={styles.lockscreen}>

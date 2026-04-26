@@ -30,8 +30,14 @@ A single tap on the SOS button sends a pre-configured emergency SMS with the use
 ### 4. Cloud Backup (Google Drive) ☁️
 Recordings are automatically synced to the user's **Google Drive**, ensuring evidence survives even if the phone is stolen or destroyed.
 
-### 5. Multi-Language Support 🌐
-Available in English, Hindi, Marathi, Tamil, Telugu, Kannada, Bengali, and Gujarati.
+### 5. Battery & Optimization (New) 🔋
+Ensures the app stays alive during critical moments. Enabling **Battery Saver** dims the screen and forces a **"True Black" Dark Mode**, significantly extending life on OLED devices. 
+
+### 6. Automatic Safety Trigger ⚡
+The app automatically triggers its Power Saving mode when the phone's battery drops below 20% or if the system's battery saver is enabled, ensuring the device is ready for emergency use.
+
+### 7. Multi-Language Support 🌐
+Available in English, Hindi, and several regional languages to ensure accessibility for everyone.
 
 ---
 
@@ -39,13 +45,14 @@ Available in English, Hindi, Marathi, Tamil, Telugu, Kannada, Bengali, and Gujar
 
 ### 1. Initial Setup
 *   Open the **Profile** section and fill in your medical details.
-*   Connect your **Google Drive** for automatic cloud backups.
+*   Enable **Auto-Activate** in the Battery & Optimization section to ensure power is saved automatically.
 *   Go to **Contacts** and add at least one emergency contact.
 
 ### 2. In an Emergency
 *   **Tap the SOS Button**: Sends your location and calls your primary contact immediately.
 *   **Hold the SOS Button (1s)**: Enters **Stealth Mode**. The screen will change to a fake clock. To stop, touch the fingerprint icon and authenticate.
 *   **Use the Siren**: Tap the central Siren tab to play a loud, high-frequency alarm to deter attackers.
+*   **Battery Saver**: If your battery is low, the app will automatically dim and enter Dark Mode to preserve every drop of power.
 
 ### 3. Accessing Evidence
 *   Go to **Profile** -> **Secure Vault**.
@@ -56,8 +63,8 @@ Available in English, Hindi, Marathi, Tamil, Telugu, Kannada, Bengali, and Gujar
 
 ## 🛠️ Tech Stack
 *   **Frontend**: React Native with Expo (Typescript)
+*   **Hardware**: Expo Camera, Battery, Brightness, MediaLibrary, Location, LocalAuthentication, Haptics
 *   **Routing**: Expo Router (File-based)
-*   **Hardware**: Expo Camera, MediaLibrary, Location, LocalAuthentication, Haptics
 *   **Backend/Cloud**: Google Drive API (Oauth2)
 *   **Storage**: AsyncStorage, FileSystem
 

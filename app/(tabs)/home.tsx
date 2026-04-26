@@ -24,6 +24,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Modal, FlatList } from 'react-native';
+import { useBatteryOptimization } from '@/hooks/BatteryContext';
 
 
 
@@ -89,6 +90,7 @@ export default function HomeScreen() {
 
   const { t, i18n } = useTranslation();
   const [langModalVisible, setLangModalVisible] = React.useState(false);
+  const { isBatterySaverEnabled } = useBatteryOptimization();
 
   const CARD_W = (W - 52) / 3;
 
@@ -187,7 +189,15 @@ export default function HomeScreen() {
       <View style={[styles.headerBar, { paddingTop: topPad + 14 }]}>
         <View style={styles.headerLeft}>
           <Text style={styles.headerGreeting}>{t('home.greeting')}</Text>
-          <Text style={styles.headerSub}>{t('home.subtitle')}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={styles.headerSub}>{t('home.subtitle')}</Text>
+            {isBatterySaverEnabled && (
+              <View style={styles.powerBadge}>
+                <Ionicons name="flash" size={10} color="#FFD600" />
+                <Text style={styles.powerBadgeText}>POWER SAVING</Text>
+              </View>
+            )}
+          </View>
         </View>
         
         <View style={styles.headerRight}>
@@ -286,7 +296,7 @@ export default function HomeScreen() {
                 onPress={() => item.route && router.push(item.route as any)}
               >
                 <View style={[styles.actionIcon, { backgroundColor: item.bg }]}>
-                  <Ionicons name={item.icon as any} size={26} color={item.color} />
+                  <Ionicons name={item.icon as any} size={18} color={item.color} />
                 </View>
                 <Text style={styles.actionLabel}>{t(`home.${item.id === '4' ? 'safeZone' : item.id === '6' ? 'resources' : 'contacts'}`)}</Text>
               </TouchableOpacity>
@@ -520,9 +530,9 @@ const getStyles = (W: number) => StyleSheet.create({
     shadowRadius: 4,
   },
   actionIcon: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
+    width: 38,
+    height: 38,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
@@ -634,5 +644,23 @@ const getStyles = (W: number) => StyleSheet.create({
     fontSize: W * 0.031,
     color: 'rgba(255,255,255,0.75)',
     fontWeight: '500',
+  },
+  powerBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,214,0,0.2)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 10,
+    marginLeft: 8,
+    borderWidth: 0.5,
+    borderColor: '#FFD600',
+    marginTop: 2,
+  },
+  powerBadgeText: {
+    color: '#FFD600',
+    fontSize: 8,
+    fontWeight: '900',
+    marginLeft: 2,
   },
 });

@@ -47,7 +47,7 @@ export default function TabLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'home' : 'home-outline'} size={24} color={color} />
+            <Ionicons name={focused ? 'home' : 'home-outline'} size={18} color={color} />
           ),
         }}
       />
@@ -59,7 +59,7 @@ export default function TabLayout() {
           title: 'Siren',
           tabBarIcon: ({ focused }) => (
             <View style={[styles.sirenTab, { backgroundColor: focused ? '#D32F2F' : '#EF5350' }]}>
-              <Ionicons name="volume-high" size={22} color="#FFFFFF" />
+              <Ionicons name="volume-high" size={26} color="#FFFFFF" />
             </View>
           ),
           tabBarLabel: () => null, // hide label for center tab
@@ -72,7 +72,7 @@ export default function TabLayout() {
         options={{
           title: 'Helplines',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'call' : 'call-outline'} size={24} color={color} />
+            <Ionicons name={focused ? 'call' : 'call-outline'} size={18} color={color} />
           ),
         }}
       />
@@ -82,9 +82,9 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   sirenTab: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
     top: -15,

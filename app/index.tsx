@@ -99,7 +99,7 @@ export default function SplashScreen() {
   const dot2Style = useAnimatedStyle(() => ({ transform: [{ scale: d2.value }] }));
   const dot3Style = useAnimatedStyle(() => ({ transform: [{ scale: d3.value }] }));
 
-  const LOGO_SIZE = W * 0.2; // Much smaller size
+  const LOGO_SIZE = W * 0.25; // Reverted size
   const RING_SIZE = LOGO_SIZE + 32;
 
   return (

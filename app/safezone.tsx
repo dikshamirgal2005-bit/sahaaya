@@ -65,6 +65,28 @@ export default function SafeZoneScreen() {
       <style>
         body { margin: 0; padding: 0; }
         #map { height: 100vh; width: 100vw; }
+        
+        .user-location-dot {
+          width: 16px;
+          height: 16px;
+          background-color: #2196F3;
+          border: 3px solid #fff;
+          border-radius: 50%;
+          box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        }
+        .user-location-dot::after {
+          content: '';
+          position: absolute;
+          top: -3px; left: -3px;
+          width: 16px; height: 16px;
+          border-radius: 50%;
+          border: 3px solid #2196F3;
+          animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+          0% { transform: scale(1); opacity: 1; }
+          100% { transform: scale(3); opacity: 0; }
+        }
       </style>
     </head>
     <body>
@@ -76,9 +98,15 @@ export default function SafeZoneScreen() {
           attribution: '© OpenStreetMap'
         }).addTo(map);
 
-        // User Location Marker
-        L.marker([${location.coords.latitude}, ${location.coords.longitude}]).addTo(map)
-          .bindPopup('Your Location').openPopup();
+        // Professional Blue Pulsing Dot for User Location
+        const userIcon = L.divIcon({
+          className: 'user-location-icon',
+          html: '<div class="user-location-dot"></div>',
+          iconSize: [22, 22],
+          iconAnchor: [11, 11]
+        });
+        L.marker([${location.coords.latitude}, ${location.coords.longitude}], { icon: userIcon }).addTo(map);
+
 
         // Safe Zones (Green Circles)
         L.circle([${location.coords.latitude + 0.002}, ${location.coords.longitude + 0.002}], {
