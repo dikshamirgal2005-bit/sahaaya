@@ -4,7 +4,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  useWindowDimensions,
   ActivityIndicator,
   Alert,
 } from 'react-native';
@@ -13,7 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Location from 'expo-location';
-import MapView, { Marker, Circle, PROVIDER_GOOGLE } from 'react-native-maps';
+import { WebView } from 'react-native-webview';
 
 const THEME = {
   bg: '#EDE7F6',
@@ -23,28 +22,13 @@ const THEME = {
   white: '#FFFFFF',
   safe: '#43A047',   // Green
   danger: '#E53935', // Red
-  border: 'rgba(74,20,140,0.1)',
 };
-
-interface Zone {
-  id: string;
-  type: 'safe' | 'danger';
-  latitude: number;
-  longitude: number;
-  title: string;
-  description: string;
-}
 
 export default function SafeZoneScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { width } = useWindowDimensions();
-  const W = Math.min(width, 600);
-  const styles = React.useMemo(() => getStyles(W), [W]);
-
   const [location, setLocation] = useState<Location.LocationObject | null>(null);
   const [loading, setLoading] = useState(true);
-  const [zones, setZones] = useState<Zone[]>([]);
 
   useEffect(() => {
     (async () => {
@@ -57,46 +41,6 @@ export default function SafeZoneScreen() {
 
       let userLocation = await Location.getCurrentPositionAsync({});
       setLocation(userLocation);
-      
-      // Mock Data: Generate some safe/danger zones near the user
-      const lat = userLocation.coords.latitude;
-      const lng = userLocation.coords.longitude;
-
-      setZones([
-        {
-          id: '1',
-          type: 'safe',
-          latitude: lat + 0.002,
-          longitude: lng + 0.002,
-          title: 'Safe Zone: Police Station',
-          description: 'Verified safe location with 24/7 security.',
-        },
-        {
-          id: '2',
-          type: 'danger',
-          latitude: lat - 0.003,
-          longitude: lng + 0.001,
-          title: 'Caution: Poorly Lit Area',
-          description: 'High incident reports in this area after sunset.',
-        },
-        {
-          id: '3',
-          type: 'safe',
-          latitude: lat + 0.001,
-          longitude: lng - 0.003,
-          title: 'Safe Zone: Women Shelter',
-          description: 'A dedicated safe space for women in distress.',
-        },
-        {
-          id: '4',
-          type: 'danger',
-          latitude: lat + 0.004,
-          longitude: lng - 0.001,
-          title: 'Caution: Construction Site',
-          description: 'Uninhabited area, avoid walking alone here.',
-        },
-      ]);
-
       setLoading(false);
     })();
   }, []);
@@ -105,13 +49,83 @@ export default function SafeZoneScreen() {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={THEME.header} />
-        <Text style={styles.loadingText}>Initializing Live Map...</Text>
+        <Text style={styles.loadingText}>Initializing Safe Map...</Text>
       </View>
     );
   }
 
+  // Leaflet HTML/JS Template
+  const mapHtml = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+      <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      <style>
+        body { margin: 0; padding: 0; }
+        #map { height: 100vh; width: 100vw; }
+      </style>
+    </head>
+    <body>
+      <div id="map"></div>
+      <script>
+        const map = L.map('map').setView([${location.coords.latitude}, ${location.coords.longitude}], 15);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        // User Location Marker
+        L.marker([${location.coords.latitude}, ${location.coords.longitude}]).addTo(map)
+          .bindPopup('Your Location').openPopup();
+
+        // Safe Zones (Green Circles)
+        L.circle([${location.coords.latitude + 0.002}, ${location.coords.longitude + 0.002}], {
+          color: '#43A047',
+          fillColor: '#43A047',
+          fillOpacity: 0.2,
+          radius: 200
+        }).addTo(map).bindPopup('Safe Zone: Police Station & Security');
+
+        L.circle([${location.coords.latitude - 0.001}, ${location.coords.longitude - 0.003}], {
+          color: '#43A047',
+          fillColor: '#43A047',
+          fillOpacity: 0.2,
+          radius: 150
+        }).addTo(map).bindPopup('Safe Zone: Hospital & Emergency Center');
+
+        // Danger Zones (Red Circles)
+        L.circle([${location.coords.latitude - 0.003}, ${location.coords.longitude + 0.001}], {
+          color: '#E53935',
+          fillColor: '#E53935',
+          fillOpacity: 0.2,
+          radius: 200
+        }).addTo(map).bindPopup('Caution: High Incident Area');
+
+        L.circle([${location.coords.latitude + 0.004}, ${location.coords.longitude - 0.001}], {
+          color: '#E53935',
+          fillColor: '#E53935',
+          fillOpacity: 0.2,
+          radius: 250
+        }).addTo(map).bindPopup('Caution: Poorly Lit Zone');
+
+        // Static Markers for Police/Hospitals
+        const markers = [
+          { lat: ${location.coords.latitude + 0.002}, lng: ${location.coords.longitude + 0.002}, title: 'Police Station' },
+          { lat: ${location.coords.latitude - 0.001}, lng: ${location.coords.longitude - 0.003}, title: 'City Hospital' }
+        ];
+
+        markers.forEach(m => {
+          L.marker([m.lat, m.lng]).addTo(map).bindPopup(m.title);
+        });
+      </script>
+    </body>
+    </html>
+  `;
+
   return (
-    <View style={styles.safe}>
+    <View style={styles.container}>
       <StatusBar style="light" backgroundColor={THEME.header} />
       
       {/* Header */}
@@ -120,63 +134,35 @@ export default function SafeZoneScreen() {
           <Ionicons name="arrow-back" size={24} color={THEME.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Safe Zones</Text>
-        <TouchableOpacity onPress={() => Alert.alert('Legend', 'Green: Safe Zones\nRed: Caution Areas')}>
-          <Ionicons name="information-circle-outline" size={24} color={THEME.white} />
-        </TouchableOpacity>
+        <View style={{ width: 24 }} />
       </View>
 
-      <MapView
+      <WebView 
+        source={{ html: mapHtml }} 
         style={styles.map}
-        initialRegion={{
-          latitude: location.coords.latitude,
-          longitude: location.coords.longitude,
-          latitudeDelta: 0.015,
-          longitudeDelta: 0.015,
-        }}
-        showsUserLocation={true}
-        showsMyLocationButton={true}
-      >
-        {zones.map(zone => (
-          <React.Fragment key={zone.id}>
-            <Marker
-              coordinate={{ latitude: zone.latitude, longitude: zone.longitude }}
-              title={zone.title}
-              description={zone.description}
-              pinColor={zone.type === 'safe' ? THEME.safe : THEME.danger}
-            />
-            <Circle
-              center={{ latitude: zone.latitude, longitude: zone.longitude }}
-              radius={100}
-              fillColor={zone.type === 'safe' ? 'rgba(67, 160, 71, 0.2)' : 'rgba(229, 57, 53, 0.2)'}
-              strokeColor={zone.type === 'safe' ? THEME.safe : THEME.danger}
-              strokeWidth={1}
-            />
-          </React.Fragment>
-        ))}
-      </MapView>
+        javaScriptEnabled={true}
+        domStorageEnabled={true}
+      />
 
-      {/* Legend Overlay */}
+      {/* Legend */}
       <View style={[styles.legend, { bottom: insets.bottom + 20 }]}>
         <View style={styles.legendItem}>
           <View style={[styles.dot, { backgroundColor: THEME.safe }]} />
-          <Text style={styles.legendText}>Safe Zones</Text>
+          <Text style={styles.legendText}>Safe Zones (Police/Hospitals)</Text>
         </View>
         <View style={styles.legendItem}>
           <View style={[styles.dot, { backgroundColor: THEME.danger }]} />
-          <Text style={styles.legendText}>Caution Areas</Text>
+          <Text style={styles.legendText}>Danger Zones (Caution Areas)</Text>
         </View>
       </View>
     </View>
   );
 }
 
-const getStyles = (W: number) => StyleSheet.create({
-  safe: {
+const styles = StyleSheet.create({
+  container: {
     flex: 1,
     backgroundColor: THEME.bg,
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: 600,
   },
   headerBar: {
     backgroundColor: THEME.header,
@@ -186,23 +172,14 @@ const getStyles = (W: number) => StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 16,
     elevation: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    zIndex: 10,
   },
-  backBtn: {
-    padding: 4,
-  },
+  backBtn: { padding: 4 },
   headerTitle: {
     fontSize: 20,
     fontWeight: '800',
     color: THEME.white,
   },
-  map: {
-    flex: 1,
-  },
+  map: { flex: 1 },
   loadingContainer: {
     flex: 1,
     alignItems: 'center',
@@ -218,30 +195,25 @@ const getStyles = (W: number) => StyleSheet.create({
   legend: {
     position: 'absolute',
     left: 20,
-    backgroundColor: 'rgba(255,255,255,0.95)',
-    padding: 12,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    padding: 10,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: THEME.border,
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    borderColor: 'rgba(0,0,0,0.1)',
   },
   legendItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 4,
   },
   dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
     marginRight: 8,
   },
   legendText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '700',
     color: THEME.text,
   },

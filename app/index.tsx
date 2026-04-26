@@ -4,6 +4,7 @@ import {
   View,
   Text,
   Dimensions,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import Animated, {
@@ -82,7 +83,7 @@ export default function SplashScreen() {
       setQuoteIndex(p => (p + 1) % QUOTES.length), 2000);
 
     const navTimer = setTimeout(() =>
-      router.replace('/(tabs)/home'), 6000);
+      router.replace('/(tabs)/home'), 2500); // Shorter duration (2.5s)
 
     return () => { clearInterval(quoteTimer); clearTimeout(navTimer); };
   }, []);
@@ -98,7 +99,7 @@ export default function SplashScreen() {
   const dot2Style = useAnimatedStyle(() => ({ transform: [{ scale: d2.value }] }));
   const dot3Style = useAnimatedStyle(() => ({ transform: [{ scale: d3.value }] }));
 
-  const LOGO_SIZE = W * 0.3;
+  const LOGO_SIZE = W * 0.2; // Much smaller size
   const RING_SIZE = LOGO_SIZE + 32;
 
   return (
