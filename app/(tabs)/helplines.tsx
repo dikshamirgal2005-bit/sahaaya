@@ -14,6 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { useTranslation } from 'react-i18next';
 
 const THEME = {
   bg: '#EDE7F6',
@@ -27,15 +28,16 @@ const THEME = {
 };
 
 const HELPLINES = [
-  { name: "Women's Helpline", number: '1091', color: '#C2185B', desc: 'Centralized helpline for women in distress.' },
-  { name: 'Police',           number: '100',  color: '#1565C0', desc: 'Emergency police assistance.' },
-  { name: 'Emergency',        number: '112',  color: '#D32F2F', desc: 'All-in-one emergency response number.' },
-  { name: 'Childline',        number: '1098', color: '#7B1FA2', desc: '24-hour emergency phone service for children.' },
-  { name: 'Ambulance',        number: '102',  color: '#2E7D32', desc: 'Medical emergency services.' },
-  { name: 'Fire Station',     number: '101',  color: '#E65100', desc: 'Fire and rescue services.' },
+  { key: 'womensHelpline', number: '1091', color: '#C2185B' },
+  { key: 'police',           number: '100',  color: '#1565C0' },
+  { key: 'emergency',        number: '112',  color: '#D32F2F' },
+  { key: 'childline',        number: '1098', color: '#7B1FA2' },
+  { key: 'ambulance',        number: '102',  color: '#2E7D32' },
+  { key: 'fireStation',     number: '101',  color: '#E65100' },
 ];
 
 export default function HelplinesScreen() {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const W = Math.min(width, 600);
@@ -51,7 +53,7 @@ export default function HelplinesScreen() {
       
       {/* Header */}
       <View style={[styles.headerBar, { paddingTop: insets.top + 14 }]}>
-        <Text style={styles.headerTitle}>Emergency Helplines</Text>
+        <Text style={styles.headerTitle}>{t('helplines.title')}</Text>
       </View>
 
       <ScrollView 
@@ -63,7 +65,7 @@ export default function HelplinesScreen() {
           <View style={styles.infoBox}>
             <Ionicons name="information-circle" size={24} color={THEME.accent} />
             <Text style={styles.infoText}>
-              Tap on any card to instantly dial the official helpline number.
+              {t('helplines.tapInfo')}
             </Text>
           </View>
         </Animated.View>
@@ -82,8 +84,8 @@ export default function HelplinesScreen() {
                 <Ionicons name="call" size={24} color={h.color} />
               </View>
               <View style={styles.cardBody}>
-                <Text style={styles.cardName}>{h.name}</Text>
-                <Text style={styles.cardDesc}>{h.desc}</Text>
+                <Text style={styles.cardName}>{t(`helplines.${h.key}`)}</Text>
+                <Text style={styles.cardDesc}>{t(`helplines.${h.key}Desc`)}</Text>
                 <Text style={[styles.cardNum, { color: h.color }]}>{h.number}</Text>
               </View>
               <Ionicons name="chevron-forward" size={20} color="#CCC" />

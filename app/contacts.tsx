@@ -20,7 +20,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import Animated, { FadeInDown, FadeInRight, FadeOutLeft } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeInRight, FadeOutLeft, useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import { useTranslation } from 'react-i18next';
+import * as Location from 'expo-location';
+import { Audio } from 'expo-av';
+import * as Sharing from 'expo-sharing';
 
 const THEME = {
   bg: '#EDE7F6',
@@ -49,9 +53,36 @@ export default function ContactsScreen() {
   const W = Math.min(width, 600);
   const styles = React.useMemo(() => getStyles(W), [W]);
 
+  const { t } = useTranslation();
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
+  const [voiceModalVisible, setVoiceModalVisible] = useState(false);
+  const [actionsModalVisible, setActionsModalVisible] = useState(false);
+  const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+  const [isListening, setIsListening] = useState(false);
+  const [recording, setRecording] = useState<Audio.Recording | null>(null);
+
+  const micScale = useSharedValue(1);
+
+  const micStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: micScale.value }],
+  }));
+
+  useEffect(() => {
+    if (isListening) {
+      micScale.value = withRepeat(
+        withSequence(
+          withTiming(1.2, { duration: 500 }),
+          withTiming(1, { duration: 500 })
+        ),
+        -1,
+        true
+      );
+    } else {
+      micScale.value = 1;
+    }
+  }, [isListening]);
 
   // New Contact Form State
   const [newName, setNewName] = useState('');
@@ -125,24 +156,87 @@ export default function ContactsScreen() {
     Linking.openURL(url);
   };
 
+  const handleWhatsAppSOS = async (contact: Contact) => {
+    setSelectedContact(contact);
+    setVoiceModalVisible(true);
+    setIsListening(true);
+
+    try {
+      await Audio.requestPermissionsAsync();
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+      });
+
+      const { recording } = await Audio.Recording.createAsync(
+        Audio.RecordingOptionsPresets.HIGH_QUALITY
+      );
+      setRecording(recording);
+
+      // Record for 4 seconds
+      setTimeout(async () => {
+        try {
+          setIsListening(false);
+          await recording.stopAndUnloadAsync();
+          const uri = recording.getURI();
+          setRecording(null);
+          setVoiceModalVisible(false);
+
+          if (uri && await Sharing.isAvailableAsync()) {
+            await Sharing.shareAsync(uri, {
+              dialogTitle: `Send Voice SOS to ${contact.name}`,
+              mimeType: 'audio/m4a',
+            });
+          }
+        } catch (err) {
+          console.error(err);
+          setVoiceModalVisible(false);
+        }
+      }, 4000);
+    } catch (err) {
+      console.error(err);
+      setVoiceModalVisible(false);
+    }
+  };
+
+  const handleVoiceCommand = async (command: string, contact: Contact) => {
+    // Replaced by actual audio recording
+    handleWhatsAppSOS(contact);
+  };
+
+  const sendLastVideo = async (contact: Contact) => {
+    // Removed per user request
+    Alert.alert('Audio SOS', 'Voice recording feature is active.');
+  };
+
   const renderContact = ({ item, index }: { item: Contact; index: number }) => (
     <Animated.View 
       entering={FadeInRight.delay(index * 100)} 
       exiting={FadeOutLeft}
-      style={styles.contactCard}
     >
-      <View style={styles.contactIcon}>
-        <Text style={styles.contactInitial}>{item.name.charAt(0).toUpperCase()}</Text>
-      </View>
-      <View style={styles.contactInfo}>
-        <Text style={styles.contactName}>{item.name}</Text>
-        <Text style={styles.contactPhone}>{item.phone}</Text>
-      </View>
-      <TouchableOpacity onPress={() => callContact(item.phone)} style={styles.callBtn}>
-        <Ionicons name="call" size={20} color={THEME.accent} />
-      </TouchableOpacity>
-      <TouchableOpacity onPress={() => deleteContact(item.id)} style={styles.deleteBtn}>
-        <Ionicons name="trash-outline" size={20} color={THEME.danger} />
+      <TouchableOpacity 
+        style={styles.contactCard}
+        onPress={() => {
+          setSelectedContact(item);
+          setActionsModalVisible(true);
+        }}
+      >
+        <View style={styles.contactIcon}>
+          <Text style={styles.contactInitial}>{item.name.charAt(0).toUpperCase()}</Text>
+        </View>
+        <View style={styles.contactInfo}>
+          <Text style={styles.contactName}>{item.name}</Text>
+          <Text style={styles.contactPhone}>{item.phone}</Text>
+        </View>
+        <TouchableOpacity onPress={() => handleWhatsAppSOS(item)} style={styles.whatsappBtn}>
+          <Ionicons name="mic" size={20} color={THEME.accent} />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => callContact(item.phone)} style={styles.callBtn}>
+          <Ionicons name="call" size={20} color={THEME.accent} />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => deleteContact(item.id)} style={styles.deleteBtn}>
+          <Ionicons name="trash-outline" size={20} color={THEME.danger} />
+        </TouchableOpacity>
       </TouchableOpacity>
     </Animated.View>
   );
@@ -255,6 +349,101 @@ export default function ContactsScreen() {
           </KeyboardAvoidingView>
         </View>
       </Modal>
+
+      {/* Emergency Actions Modal */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={actionsModalVisible}
+        onRequestClose={() => setActionsModalVisible(false)}
+      >
+        <TouchableOpacity 
+          style={styles.modalOverlay} 
+          activeOpacity={1} 
+          onPress={() => setActionsModalVisible(false)}
+        >
+          <View style={styles.actionsModalContent}>
+            <View style={styles.actionsHeader}>
+              <View style={styles.contactIconLarge}>
+                <Text style={styles.contactInitialLarge}>{selectedContact?.name.charAt(0).toUpperCase()}</Text>
+              </View>
+              <Text style={styles.actionsTitle}>{selectedContact?.name}</Text>
+              <Text style={styles.actionsSub}>{selectedContact?.phone}</Text>
+            </View>
+
+            <View style={styles.actionsGrid}>
+              <TouchableOpacity 
+                style={styles.actionBtn}
+                onPress={() => {
+                  setActionsModalVisible(false);
+                  callContact(selectedContact!.phone);
+                }}
+              >
+                <View style={[styles.actionIconWrap, { backgroundColor: '#F3E5F5' }]}>
+                  <Ionicons name="call" size={30} color={THEME.accent} />
+                </View>
+                <Text style={styles.actionBtnLabel}>{t('common.call')}</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity 
+                style={styles.actionBtn}
+                onPress={() => {
+                  setActionsModalVisible(false);
+                  handleWhatsAppSOS(selectedContact!);
+                }}
+              >
+                <View style={[styles.actionIconWrap, { backgroundColor: '#F3E5F5' }]}>
+                  <Ionicons name="mic" size={32} color={THEME.accent} />
+                </View>
+                <Text style={styles.actionBtnLabel}>Voice SOS</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity 
+                style={styles.actionBtn}
+                onPress={() => {
+                  setActionsModalVisible(false);
+                  router.push('/stealth_record');
+                }}
+              >
+                <View style={[styles.actionIconWrap, { backgroundColor: '#FFEBEE' }]}>
+                  <Ionicons name="videocam" size={30} color={THEME.danger} />
+                </View>
+                <Text style={styles.actionBtnLabel}>{t('home.resources')}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      {/* Voice SOS Modal */}
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={voiceModalVisible}
+        onRequestClose={() => setVoiceModalVisible(false)}
+      >
+        <View style={styles.voiceOverlay}>
+          <View style={styles.voiceCard}>
+            <Animated.View style={micStyle}>
+              <LinearGradient
+                colors={['#7B1FA2', '#4A148C']}
+                style={styles.voiceIconWrap}
+              >
+                <Ionicons name={isListening ? "mic" : "checkmark-circle"} size={48} color="#fff" />
+              </LinearGradient>
+            </Animated.View>
+            <Text style={styles.voiceTitle}>
+              {isListening ? t('contacts.voiceListening') : t('common.ok')}
+            </Text>
+            <Text style={styles.voiceTarget}>
+              Sending to: {selectedContact?.name}
+            </Text>
+            <Text style={styles.voiceSub}>
+              Recording your voice...
+            </Text>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -343,7 +532,13 @@ const getStyles = (W: number) => StyleSheet.create({
   },
   callBtn: {
     padding: 8,
-    marginRight: 8,
+    marginRight: 4,
+    backgroundColor: '#F3E5F5',
+    borderRadius: 20,
+  },
+  whatsappBtn: {
+    padding: 8,
+    marginRight: 4,
     backgroundColor: '#F3E5F5',
     borderRadius: 20,
   },
@@ -451,5 +646,125 @@ const getStyles = (W: number) => StyleSheet.create({
     color: '#FFF',
     fontWeight: '800',
     letterSpacing: 1,
+  },
+  voiceOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  voiceCard: {
+    backgroundColor: '#FFF',
+    borderRadius: 30,
+    padding: 40,
+    alignItems: 'center',
+    width: '80%',
+    maxWidth: 320,
+  },
+  voiceIconWrap: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24,
+    elevation: 10,
+  },
+  voiceTitle: {
+    fontSize: 24,
+    fontWeight: '900',
+    color: THEME.header,
+    marginBottom: 8,
+  },
+  voiceTarget: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: THEME.accent,
+    marginBottom: 16,
+  },
+  voiceSub: {
+    fontSize: 14,
+    color: THEME.subtext,
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  voiceCommands: {
+    width: '100%',
+    gap: 10,
+  },
+  voiceCommandBtn: {
+    backgroundColor: '#F3E5F5',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    alignItems: 'center',
+  },
+  voiceCommandText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: THEME.accent,
+  },
+  actionsModalContent: {
+    backgroundColor: '#FFF',
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    padding: 30,
+    paddingBottom: 50,
+  },
+  actionsHeader: {
+    alignItems: 'center',
+    marginBottom: 30,
+  },
+  contactIconLarge: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#F3E5F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  contactInitialLarge: {
+    fontSize: 32,
+    fontWeight: '800',
+    color: THEME.accent,
+  },
+  actionsTitle: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: THEME.text,
+  },
+  actionsSub: {
+    fontSize: 16,
+    color: THEME.subtext,
+    marginTop: 4,
+  },
+  actionsGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  actionBtn: {
+    alignItems: 'center',
+    gap: 8,
+  },
+  actionIconWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  actionBtnLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: THEME.text,
   },
 });

@@ -4,12 +4,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import * as SMS from 'expo-sms';
+import * as Haptics from 'expo-haptics';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import {
   Alert,
   Linking,
   Platform,
+  Pressable,
   StatusBar as RNStatusBar,
   ScrollView,
   StyleSheet,
@@ -20,6 +22,8 @@ import {
 } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { Modal, FlatList } from 'react-native';
 
 
 
@@ -59,6 +63,17 @@ const TIPS = [
 ];
 
 
+const LANGUAGES = [
+  { code: 'en', label: 'English', flag: '🇬🇧' },
+  { code: 'hi', label: 'हिंदी', flag: '🇮🇳' },
+  { code: 'mr', label: 'मराठी', flag: '🇮🇳' },
+  { code: 'ta', label: 'தமிழ்', flag: '🇮🇳' },
+  { code: 'te', label: 'తెలుగు', flag: '🇮🇳' },
+  { code: 'kn', label: 'ಕನ್ನಡ', flag: '🇮🇳' },
+  { code: 'bn', label: 'বাংলা', flag: '🇮🇳' },
+  { code: 'gu', label: 'ગુજરાતી', flag: '🇮🇳' },
+];
+
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export default function HomeScreen() {
@@ -72,7 +87,24 @@ export default function HomeScreen() {
   const W = Math.min(width, 500); // cap size for scaling on large screens
   const styles = React.useMemo(() => getStyles(W), [W]);
 
+  const { t, i18n } = useTranslation();
+  const [langModalVisible, setLangModalVisible] = React.useState(false);
+
   const CARD_W = (W - 52) / 3;
+
+  const changeLanguage = async (code: string) => {
+    await i18n.changeLanguage(code);
+    await AsyncStorage.setItem('user-language', code);
+    setLangModalVisible(false);
+  };
+
+  // ─── Stealth Record Trigger ────────────────────────────────────────────────
+  // Hold the SOS button for 1 second → vibrate to confirm → start stealth recording.
+  const handleStealthRecord = async () => {
+    // Vibrate to silently confirm to the user that recording has started
+    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    router.push('/stealth_record');
+  };
 
   const handleSOS = async () => {
     try {
@@ -154,19 +186,71 @@ export default function HomeScreen() {
       {/* ── Deep Purple Header ── */}
       <View style={[styles.headerBar, { paddingTop: topPad + 14 }]}>
         <View style={styles.headerLeft}>
-          <Text style={styles.headerGreeting}>Hello 👋</Text>
-          <Text style={styles.headerSub}>Stay safe, stay empowered</Text>
+          <Text style={styles.headerGreeting}>{t('home.greeting')}</Text>
+          <Text style={styles.headerSub}>{t('home.subtitle')}</Text>
         </View>
-        <TouchableOpacity
-          style={styles.avatarBtn}
-          activeOpacity={0.8}
-          onPress={() => router.push('/profile')}
-        >
-          <LinearGradient colors={['#9C27B0', '#6A1B9A']} style={styles.avatar}>
-            <Ionicons name="person" size={22} color="#fff" />
-          </LinearGradient>
-        </TouchableOpacity>
+        
+        <View style={styles.headerRight}>
+          <TouchableOpacity
+            style={styles.langBtn}
+            onPress={() => setLangModalVisible(true)}
+          >
+            <Text style={styles.langText}>{LANGUAGES.find(l => l.code === i18n.language)?.flag || '🌐'}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.avatarBtn}
+            activeOpacity={0.8}
+            onPress={() => router.push('/profile')}
+          >
+            <LinearGradient colors={['#9C27B0', '#6A1B9A']} style={styles.avatar}>
+              <Ionicons name="person" size={22} color="#fff" />
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
       </View>
+
+      {/* ── Language Modal ── */}
+      <Modal
+        visible={langModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setLangModalVisible(false)}
+      >
+        <TouchableOpacity 
+          style={styles.modalOverlay} 
+          activeOpacity={1} 
+          onPress={() => setLangModalVisible(false)}
+        >
+          <View style={styles.langModalContent}>
+            <Text style={styles.modalTitle}>{t('profile.selectLanguage')}</Text>
+            <FlatList
+              data={LANGUAGES}
+              keyExtractor={(item) => item.code}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={[
+                    styles.langOption,
+                    i18n.language === item.code && styles.langOptionActive
+                  ]}
+                  onPress={() => changeLanguage(item.code)}
+                >
+                  <Text style={styles.langOptionFlag}>{item.flag}</Text>
+                  <Text style={[
+                    styles.langOptionLabel,
+                    i18n.language === item.code && styles.langOptionLabelActive
+                  ]}>
+                    {item.label}
+                  </Text>
+                  {i18n.language === item.code && (
+                    <Ionicons name="checkmark-circle" size={20} color={THEME.accent} />
+                  )}
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        </TouchableOpacity>
+      </Modal>
 
       {/* ── Scrollable Body ── */}
       <ScrollView
@@ -176,34 +260,35 @@ export default function HomeScreen() {
       >
         {/* ── Big Red SOS Button ── */}
         <Animated.View entering={FadeInDown.duration(500).delay(50)}>
-          <TouchableOpacity
-            style={styles.sosBigBtn}
-            activeOpacity={0.85}
+          <Pressable
+            style={({ pressed }) => [styles.sosBigBtn, { opacity: pressed ? 0.85 : 1 }]}
             onPress={handleSOS}
+            onLongPress={handleStealthRecord}
+            delayLongPress={800}
           >
             <View style={styles.sosInner}>
               <Ionicons name="call" size={38} color={THEME.white} />
-              <Text style={styles.sosLabel}>SOS</Text>
-              <Text style={styles.sosSubLabel}>Tap to alert contacts & share location</Text>
+              <Text style={styles.sosLabel}>{t('home.sos')}</Text>
+              <Text style={styles.sosSubLabel}>{t('home.sosSubtitle')}</Text>
             </View>
-          </TouchableOpacity>
+          </Pressable>
         </Animated.View>
 
         {/* ── Quick Actions ── */}
         <Animated.View entering={FadeInDown.duration(500).delay(150)} style={styles.section}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
+          <Text style={styles.sectionTitle}>{t('home.quickActions')}</Text>
           <View style={styles.actionsGrid}>
             {QUICK_ACTIONS.map(item => (
               <TouchableOpacity
                 key={item.id}
                 style={[styles.actionCard, { width: CARD_W }]}
                 activeOpacity={0.75}
-                onPress={() => item.route && router.push(item.route)}
+                onPress={() => item.route && router.push(item.route as any)}
               >
                 <View style={[styles.actionIcon, { backgroundColor: item.bg }]}>
                   <Ionicons name={item.icon as any} size={26} color={item.color} />
                 </View>
-                <Text style={styles.actionLabel}>{item.label}</Text>
+                <Text style={styles.actionLabel}>{t(`home.${item.id === '4' ? 'safeZone' : item.id === '6' ? 'resources' : 'contacts'}`)}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -211,30 +296,28 @@ export default function HomeScreen() {
 
         {/* ── Safety Tips ── */}
         <Animated.View entering={FadeInDown.duration(500).delay(250)} style={styles.section}>
-          <Text style={styles.sectionTitle}>Safety Tips</Text>
-          {TIPS.map((tip, i) => (
-            <View key={i} style={styles.tipCard}>
-              <Text style={styles.tipEmoji}>{tip.icon}</Text>
+          <Text style={styles.sectionTitle}>{t('home.safetyTips')}</Text>
+          {TIPS.map((item, index) => (
+            <View key={index} style={styles.tipCard}>
+              <Text style={styles.tipEmoji}>{item.icon}</Text>
               <View style={styles.tipBody}>
-                <Text style={styles.tipTitle}>{tip.title}</Text>
-                <Text style={styles.tipDesc}>{tip.desc}</Text>
+                <Text style={styles.tipTitle}>{t(`home.tip${index + 1}Title`)}</Text>
+                <Text style={styles.tipDesc}>{t(`home.tip${index + 1}Desc`)}</Text>
               </View>
             </View>
           ))}
         </Animated.View>
 
-
-
         {/* ── Daily Quote ── */}
-        <Animated.View entering={FadeInDown.duration(500).delay(450)}>
+        <Animated.View entering={FadeInDown.duration(500).delay(350)}>
           <LinearGradient
             colors={['#7B1FA2', '#4A148C']}
             style={styles.quoteCard}
             start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
           >
             <Text style={styles.quoteIcon}>💬</Text>
-            <Text style={styles.quoteText}>"A woman with a voice is by definition a strong woman."</Text>
-            <Text style={styles.quoteAuthor}>— Melinda Gates</Text>
+            <Text style={styles.quoteText}>{t('home.quote')}</Text>
+            <Text style={styles.quoteAuthor}>{t('home.quoteAuthor')}</Text>
           </LinearGradient>
         </Animated.View>
 
@@ -262,7 +345,7 @@ const getStyles = (W: number) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingBottom: 18,
+    paddingBottom: 16,
     elevation: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 3 },
@@ -271,7 +354,79 @@ const getStyles = (W: number) => StyleSheet.create({
   },
   headerLeft: {
     flex: 1,
-    paddingRight: 12,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  langBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  langText: {
+    fontSize: 20,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  langModalContent: {
+    backgroundColor: THEME.card,
+    borderRadius: 24,
+    width: '100%',
+    maxWidth: 340,
+    maxHeight: '70%',
+    padding: 20,
+    elevation: 20,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: THEME.text,
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  langOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    marginBottom: 8,
+  },
+  langOptionActive: {
+    backgroundColor: THEME.bg,
+  },
+  langOptionFlag: {
+    fontSize: 22,
+    marginRight: 16,
+  },
+  langOptionLabel: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '600',
+    color: THEME.text,
+  },
+  langOptionLabelActive: {
+    color: THEME.accent,
+    fontWeight: '700',
+  },
+  avatarBtn: {
+    borderRadius: 25,
+    overflow: 'hidden',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
   },
   headerGreeting: {
     fontSize: W * 0.058,
@@ -284,15 +439,6 @@ const getStyles = (W: number) => StyleSheet.create({
     color: 'rgba(255,255,255,0.8)',
     marginTop: 3,
     includeFontPadding: false,
-  },
-  avatarBtn: {
-    borderRadius: 26,
-    overflow: 'hidden',
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 5,
   },
   avatar: {
     width: 50,
@@ -364,7 +510,7 @@ const getStyles = (W: number) => StyleSheet.create({
     backgroundColor: THEME.card,
     borderRadius: 16,
     paddingVertical: 16,
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     borderWidth: 1,
     borderColor: THEME.border,
     elevation: 2,

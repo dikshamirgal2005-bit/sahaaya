@@ -1,6 +1,7 @@
 import { DefaultTheme, DarkTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import '@/constants/i18n';
 import 'react-native-reanimated';
 import { useColorScheme } from 'react-native';
 import { Colors } from '@/constants/theme';
@@ -43,6 +44,8 @@ export default function RootLayout() {
         <Stack.Screen name="contacts" options={{ headerShown: false }} />
         <Stack.Screen name="resources" options={{ headerShown: false }} />
         <Stack.Screen name="safezone" options={{ headerShown: false }} />
+        <Stack.Screen name="vault" options={{ headerShown: false }} />
+        <Stack.Screen name="stealth_record" options={{ headerShown: false, animation: 'fade' }} />
         <Stack.Screen name="modal"  options={{ presentation: 'modal', title: 'Modal' }} />
       </Stack>
       <StatusBar style={isDark ? 'light' : 'dark'} />

@@ -1,50 +1,67 @@
-# Welcome to your Expo app 👋
+# Sahaaya - Your Digital Bodyguard 🛡️
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Sahaaya** is a comprehensive, stealth-focused safety application designed to empower women with discrete evidence collection and instant emergency response.
 
-## Get started
+---
 
-1. Install dependencies
+## 🛑 The Problem (Problem Statement)
+In many emergency situations involving harassment or stalking, taking out a phone to call for help or record evidence can **escalate the danger**. Attackers often snatch or destroy phones if they see a recording in progress. Furthermore, victims often face "Panic Paralysis," making it difficult to navigate complex apps during a crisis.
 
-   ```bash
-   npm install
-   ```
+## ✅ The Solution
+Sahaaya addresses these challenges by prioritizing **Stealth** and **Simplicity**:
+1.  **Stealth Evidence**: Disguises the recording process as a fake lockscreen so users can collect proof safely.
+2.  **Instant SOS**: Reduces emergency response to a single button press or long-hold.
+3.  **Encrypted Evidence**: Protects recorded proof behind system-level biometrics (Vault).
+4.  **Inclusivity**: Breaks language barriers with support for 8+ regional Indian languages.
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## ✨ Key Features
 
-In the output, you'll find options to open the app in a
+### 1. Stealth Mode (Hero Feature) 🤫
+Hold the SOS button for 1 second to trigger a **silent vibrate confirmation**. The screen immediately shows a **Fake Lockscreen** while the app records high-quality video and audio in the background. Even if the aggressor looks at the phone, it appears locked.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### 2. Secure Vault 🔐
+Evidence is moved to a private, hidden directory. Accessing these recordings requires the user's **Lockscreen Password or Biometrics (Fingerprint/FaceID)**, ensuring that even if the phone is unlocked, the evidence remains safe.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### 3. Smart SOS & Location Sharing 📍
+A single tap on the SOS button sends a pre-configured emergency SMS with the user's **Live Google Maps location** to all trusted contacts and initiates an automated emergency call.
 
-## Get a fresh project
+### 4. Cloud Backup (Google Drive) ☁️
+Recordings are automatically synced to the user's **Google Drive**, ensuring evidence survives even if the phone is stolen or destroyed.
 
-When you're ready, run:
+### 5. Multi-Language Support 🌐
+Available in English, Hindi, Marathi, Tamil, Telugu, Kannada, Bengali, and Gujarati.
 
-```bash
-npm run reset-project
-```
+---
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## 🚀 How to Use
 
-## Learn more
+### 1. Initial Setup
+*   Open the **Profile** section and fill in your medical details.
+*   Connect your **Google Drive** for automatic cloud backups.
+*   Go to **Contacts** and add at least one emergency contact.
 
-To learn more about developing your project with Expo, look at the following resources:
+### 2. In an Emergency
+*   **Tap the SOS Button**: Sends your location and calls your primary contact immediately.
+*   **Hold the SOS Button (1s)**: Enters **Stealth Mode**. The screen will change to a fake clock. To stop, touch the fingerprint icon and authenticate.
+*   **Use the Siren**: Tap the central Siren tab to play a loud, high-frequency alarm to deter attackers.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### 3. Accessing Evidence
+*   Go to **Profile** -> **Secure Vault**.
+*   Authenticate using your phone's lockscreen password/biometrics.
+*   View, share, or export your recordings.
 
-## Join the community
+---
 
-Join our community of developers creating universal apps.
+## 🛠️ Tech Stack
+*   **Frontend**: React Native with Expo (Typescript)
+*   **Routing**: Expo Router (File-based)
+*   **Hardware**: Expo Camera, MediaLibrary, Location, LocalAuthentication, Haptics
+*   **Backend/Cloud**: Google Drive API (Oauth2)
+*   **Storage**: AsyncStorage, FileSystem
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+---
+
+## 🏁 Hackathon Submission
+Built with ❤️ for the safety and empowerment of women.

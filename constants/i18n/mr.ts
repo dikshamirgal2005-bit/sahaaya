@@ -1,0 +1,31 @@
+const mr = {
+  common: { back: 'मागे', save: 'जतन करा', cancel: 'रद्द करा', delete: 'हटवा', error: 'त्रुटी', ok: 'ठीक आहे', loading: 'लोड होत आहे...', call: 'कॉल करा' },
+  home: {
+    greeting: 'नमस्कार 👋', subtitle: 'सुरक्षित राहा, सशक्त राहा', sos: 'SOS',
+    sosSubtitle: 'अलर्टसाठी टॅप | रेकॉर्डसाठी दाबा', quickActions: 'जलद क्रिया', safetyTips: 'सुरक्षा टिपा',
+    safeZone: 'सुरक्षित क्षेत्र', resources: 'संसाधने', contacts: 'संपर्क',
+    tip1Title: 'मार्ग शेअर करा', tip1Desc: 'एकट्याने प्रवास करताना विश्वासू व्यक्तीला मार्ग सांगा.',
+    tip2Title: 'सजग राहा', tip2Desc: 'फोन चार्ज ठेवा आणि सभोवतालच्या परिस्थितीबद्दल जागरूक राहा.',
+    tip3Title: 'हेल्पलाइन जाणा', tip3Desc: 'महिला हेल्पलाइन: 1091 | पोलीस: 100 | आणीबाणी: 112',
+    quote: '"आवाज असलेली स्त्री सशक्त असते."', quoteAuthor: '— मेलिंडा गेट्स',
+    noContacts: 'संपर्क आढळला नाही', noContactsMsg: 'संपर्क विभागातून संपर्क जोडा.',
+    goToContacts: 'संपर्कांवर जा', locationDisabled: 'स्थान अक्षम', locationDisabledMsg: 'स्थान सेवा सक्षम करा.',
+    locationDenied: 'परवानगी नाही', locationDeniedMsg: 'स्थान परवानगी आवश्यक आहे.',
+    locationError: 'स्थान त्रुटी', locationErrorMsg: 'स्थान निश्चित करता आले नाही.',
+    sosError: 'SOS पाठवताना त्रुटी.',
+  },
+  helplines: {
+    title: 'आपत्कालीन हेल्पलाइन', tapInfo: 'कार्डवर टॅप करून हेल्पलाइन नंबर डायल करा.',
+    womensHelpline: 'महिला हेल्पलाइन', womensHelplineDesc: 'महिलांसाठी केंद्रीकृत हेल्पलाइन.',
+    police: 'पोलीस', policeDesc: 'आपत्कालीन पोलीस सहाय्य.', emergency: 'आणीबाणी', emergencyDesc: 'सर्व-एक आपत्कालीन नंबर.',
+    childline: 'चाइल्डलाइन', childlineDesc: 'मुलांसाठी 24 तास सेवा.',
+    ambulance: 'रुग्णवाहिका', ambulanceDesc: 'वैद्यकीय आपत्कालीन सेवा.', fireStation: 'अग्निशमन', fireStationDesc: 'अग्नि व बचाव सेवा.',
+  },
+  siren: { title: 'सायरन नियंत्रण', active: '🚨  सायरन सक्रिय', standby: '●  प्रतीक्षेत', start: 'सुरू करा', stop: 'सायरन थांबवा', loudAudio: 'मोठा आवाज', vibration: 'कंपन', disclaimer: 'केवळ खऱ्या आणीबाणीत वापरा.' },
+  contacts: { title: 'आपत्कालीन संपर्क', addContact: 'संपर्क जोडा', name: 'नाव', phone: 'फोन नंबर', namePlaceholder: 'उदा. आई, बहीण', phonePlaceholder: 'उदा. 9876543210', noContacts: 'संपर्क नाहीत', noContactsSubtitle: 'SOS साठी विश्वासू लोकांना जोडा.', invalidName: 'वैध नाव द्या.', invalidPhone: '10 अंकी नंबर द्या.', deleteConfirm: 'संपर्क हटवा', deleteConfirmMsg: 'हा संपर्क काढायचा का?', maxContacts: 'जास्तीत जास्त 5 संपर्क.' },
+  profile: { title: 'माझी प्रोफाइल', name: 'पूर्ण नाव', namePlaceholder: 'तुमचे नाव', bloodGroup: 'रक्तगट', medicalConditions: 'वैद्यकीय स्थिती', medicalPlaceholder: 'उदा. मधुमेह', allergies: 'ॲलर्जी', allergiesPlaceholder: 'उदा. धूळ', emergencyNote: 'आपत्कालीन नोट', emergencyNotePlaceholder: 'प्रथम प्रतिसादकर्त्यांसाठी नोट...', saveProfile: 'प्रोफाइल जतन करा', profileSaved: 'प्रोफाइल जतन!', language: 'ॲप भाषा', selectLanguage: 'भाषा निवडा' },
+  resources: { title: 'वापरकर्ता मार्गदर्शिका', intro: 'सहाया कसे वापरावे', introDesc: 'संकटात सहाया तुमचा साथीदार आहे.', step1Title: '1. सायरन', step1Desc: 'Siren टॅब टॅप करा.', step2Title: '2. संपर्क', step2Desc: 'Contacts मध्ये विश्वासू लोकांना जोडा.', step3Title: '3. SOS बटण', step3Desc: 'मोठ्या लाल SOS बटणावर दाबा.', step4Title: '4. प्रोफाइल', step4Desc: 'वैद्यकीय माहिती जतन करा.', step5Title: '5. सुरक्षित क्षेत्र', step5Desc: 'Safe Zone नकाशा पहा.', step6Title: '6. हेल्पलाइन', step6Desc: 'Helplines टॅबमध्ये नंबर पहा.', step7Title: '7. गुप्त रेकॉर्डिंग', step7Desc: 'SOS बटण 1 सेकंद दाबा. कंपन = रेकॉर्डिंग सुरू.', stealthCardTitle: 'गुप्त रेकॉर्डिंग', stealthStep1: 'होमवर SOS बटण शोधा.', stealthStep2: '1 सेकंद दाबून ठेवा.', stealthStep3: '📳 कंपन = रेकॉर्डिंग सुरू!', stealthStep4: 'खोटी लॉकस्क्रीन दिसेल.', stealthStep5: 'फिंगरप्रिंट टॅप करून थांबवा.', footer: 'तुमची सुरक्षा आमची प्राथमिकता.' },
+  safezone: { title: 'सुरक्षित क्षेत्र', loading: 'नकाशा लोड होत आहे...', locationError: 'स्थान मिळवता आले नाही.', safeArea: 'सुरक्षित', cautionArea: 'सावधान' },
+  stealthRecord: { touchToUnlock: 'अनलॉक करण्यासाठी स्पर्श करा' },
+};
+export default mr;

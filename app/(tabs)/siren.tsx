@@ -24,12 +24,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useTranslation } from 'react-i18next';
 
 
 const SIREN_VIBRATION = [0, 1000];
 const SIREN_ASSET = require('../../assets/sounds/dragon-studio-police-siren-397963.mp3');
 
 export default function SirenScreen() {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === 'android'
     ? (RNStatusBar.currentHeight ?? 0)
@@ -173,7 +175,7 @@ export default function SirenScreen() {
         start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
       >
         <Ionicons name="alert-circle" size={24} color="#fff" />
-        <Text style={styles.headerTitle}>Siren Control</Text>
+        <Text style={styles.headerTitle}>{t('siren.title')}</Text>
         <View style={{ width: 24 }} />
       </LinearGradient>
 
@@ -181,7 +183,7 @@ export default function SirenScreen() {
       <View style={styles.body}>
         {/* Status text */}
         <Text style={[styles.status, { color: active ? activeColor : '#9E9E9E' }]}>
-          {active ? '🚨  SIREN ACTIVE' : '●  STANDBY'}
+          {active ? t('siren.active') : t('siren.standby')}
         </Text>
 
         {/* Rings + Button */}
@@ -218,7 +220,7 @@ export default function SirenScreen() {
                   size={RING_BASE * 0.3}
                   color="#fff"
                 />
-                <Text style={styles.btnText}>START</Text>
+                <Text style={styles.btnText}>{t('siren.start')}</Text>
               </LinearGradient>
             </TouchableOpacity>
           </Animated.View>
@@ -246,21 +248,21 @@ export default function SirenScreen() {
               fontSize: 18,
               fontWeight: 'bold',
               letterSpacing: 1
-            }}>STOP SIREN</Text>
+            }}>{t('siren.stop')}</Text>
           </TouchableOpacity>
         </View>
 
         {/* Feature chips */}
         <View style={styles.chips}>
-          <Chip icon="volume-high-outline"     label="Loud Audio"  active={active} color="#D32F2F" styles={styles} />
-          <Chip icon="phone-portrait-outline"  label="Vibration"   active={active} color="#1565C0" styles={styles} />
+          <Chip icon="volume-high-outline"     label={t('siren.loudAudio')}  active={active} color="#D32F2F" styles={styles} />
+          <Chip icon="phone-portrait-outline"  label={t('siren.vibration')}   active={active} color="#1565C0" styles={styles} />
         </View>
 
         {/* Disclaimer */}
         <View style={styles.disclaimer}>
           <Ionicons name="information-circle-outline" size={16} color="#7B1FA2" />
           <Text style={styles.disclaimerText}>
-            Use only in genuine emergencies. Misuse may be an offence.
+            {t('siren.disclaimer')}
           </Text>
         </View>
       </View>
